@@ -16,7 +16,8 @@
     "test:embeddings": "tsx scripts/test-embeddings.ts",
     "test:pipeline": "tsx scripts/test-pipeline.ts",
     "test:qa": "tsx scripts/test-qa.ts",
-    "test:qa:stream": "tsx scripts/test-qa-stream.ts"
+    "test:qa:stream": "tsx scripts/test-qa-stream.ts",
+    "test:hybrid": "tsx scripts/test-hybrid.ts"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",

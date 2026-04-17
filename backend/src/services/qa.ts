@@ -3,7 +3,8 @@ import { getOpenAI } from '../config/openai';
 import { env } from '../config/env';
 import { prisma } from '../config/prisma';
 import { embedQuery } from './embedder';
-import { dualSearch, type SearchFilters, type SearchHit } from './vectorStore';
+import { type SearchFilters, type SearchHit } from './vectorStore';
+import { hybridSearch } from './hybridSearch';
 import { logger } from '../config/logger';
 
 const SYSTEM_PROMPT = `You are an expert software architect helping developers understand a codebase.
@@ -76,8 +77,14 @@ async function prepareContext(projectId: string, question: string): Promise<Prep
 
   const queryVector = await embedQuery(question);
   const intentFilter = detectIntent(question);
-  const hits = await dualSearch(project.qdrantCollection, queryVector, intentFilter);
-  const topHits = hits.slice(0, 8);
+  const hits = await hybridSearch(
+    project.id,
+    project.qdrantCollection,
+    queryVector,
+    question,
+    { focusedFilters: intentFilter, finalLimit: 12 }
+  );
+  const topHits: SearchHit[] = hits.slice(0, 8);
 
   if (topHits.length === 0) return { empty: true, project: { id: project.id } };
 

@@ -12,6 +12,7 @@ import {
 } from './vectorStore';
 import { publishProgress } from './progress';
 import { cleanupWorkDir } from '../utils/extract';
+import { invalidateBM25 } from './bm25';
 
 export interface IngestResult {
   totalFiles: number;
@@ -38,6 +39,7 @@ export async function ingestProject(
     // Clear anything left from a prior failed attempt on this project.
     // CodeChunk rows cascade-delete from CodeFile.
     await prisma.codeFile.deleteMany({ where: { projectId } });
+    invalidateBM25(projectId);
 
     // -----------------------------------------------------------------
     // Phase A: SCANNING
