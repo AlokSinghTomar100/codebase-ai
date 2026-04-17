@@ -5,6 +5,7 @@ import { prisma } from '../config/prisma';
 import { embedQuery } from './embedder';
 import { type SearchFilters, type SearchHit } from './vectorStore';
 import { hybridSearch } from './hybridSearch';
+import { rerankHits } from './rerank';
 import { logger } from '../config/logger';
 
 const SYSTEM_PROMPT = `You are an expert software architect helping developers understand a codebase.
@@ -47,11 +48,28 @@ export interface QueryResult {
   queryId: string;
 }
 
+export interface AgenticPlan {
+  subQueries: string[];
+  rationale?: string;
+}
+
+export interface AgenticReflection {
+  sufficient: boolean;
+  missing?: string;
+  hop: number;
+}
+
 export type StreamEvent =
   | { type: 'sources'; sources: QuerySource[] }
   | { type: 'token'; delta: string }
   | { type: 'done'; queryId: string; model: string; durationMs: number }
-  | { type: 'error'; message: string };
+  | { type: 'error'; message: string }
+  // Agentic-mode only events — safe for clients to ignore if unknown.
+  | { type: 'thought'; text: string }
+  | { type: 'plan'; plan: AgenticPlan; hop: number }
+  | { type: 'retrieving'; subQuery: string; hop: number }
+  | { type: 'retrieved'; subQuery: string; hop: number; count: number }
+  | { type: 'reflect'; reflection: AgenticReflection };
 
 // ------------------------------------------------------------------
 // Core: context preparation (shared by streaming + non-streaming)
@@ -75,16 +93,23 @@ async function prepareContext(projectId: string, question: string): Promise<Prep
     throw new Error(`Project is not ready for queries (status: ${project.status})`);
   }
 
+  logger.info({ projectId: project.id }, 'prepareContext: embedding query');
   const queryVector = await embedQuery(question);
   const intentFilter = detectIntent(question);
+  logger.info({ projectId: project.id, intentFilter }, 'prepareContext: running hybrid search');
   const hits = await hybridSearch(
     project.id,
     project.qdrantCollection,
     queryVector,
     question,
-    { focusedFilters: intentFilter, finalLimit: 12 }
+    { focusedFilters: intentFilter, finalLimit: 20 }
   );
-  const topHits: SearchHit[] = hits.slice(0, 8);
+  logger.info({ projectId: project.id, hits: hits.length }, 'prepareContext: hybrid done, reranking');
+  // Cohere Rerank 3.5 — cross-encoder reranking over the hybrid candidate set.
+  // Falls back to hybrid order if disabled / API key missing / API fails.
+  const reranked = await rerankHits(question, hits, 8);
+  logger.info({ projectId: project.id, top: reranked.length }, 'prepareContext: rerank done');
+  const topHits: SearchHit[] = reranked;
 
   if (topHits.length === 0) return { empty: true, project: { id: project.id } };
 
@@ -99,7 +124,9 @@ ${content}
     })
     .join('\n\n');
 
-  const model = topHits.length >= 6 ? env.OPENAI_CHAT_MODEL_LARGE : env.OPENAI_CHAT_MODEL;
+  // Always use the fast model for streaming — first-token latency dominates
+  // perceived speed, and gpt-4o-mini is plenty for code Q&A with good retrieval.
+  const model = env.OPENAI_CHAT_MODEL;
   const messages: ChatCompletionMessageParam[] = [
     { role: 'system', content: SYSTEM_PROMPT },
     { role: 'user', content: `**Question:** ${question}\n\n**Relevant code from the project:**\n\n${context}` },
@@ -114,7 +141,9 @@ ${content}
   };
 }
 
-function buildSources(topHits: SearchHit[]): QuerySource[] {
+export const QA_SYSTEM_PROMPT = SYSTEM_PROMPT;
+
+export function buildSources(topHits: SearchHit[]): QuerySource[] {
   return topHits.map((h) => ({
     chunkId: h.payload.chunk_id,
     filePath: h.payload.file_path,
@@ -129,7 +158,7 @@ function buildSources(topHits: SearchHit[]): QuerySource[] {
   }));
 }
 
-async function persistQuery(
+export async function persistQuery(
   projectId: string,
   question: string,
   answer: string,
@@ -233,6 +262,7 @@ export async function* answerQuestionStream(
   }
 
   yield { type: 'sources', sources: prep.sources };
+  logger.info({ projectId, hits: prep.topHits.length, model: prep.model }, 'Stream: sources sent, opening LLM');
 
   const openai = getOpenAI();
   let answer = '';
@@ -317,7 +347,7 @@ function truncate(s: string, max: number): string {
   return s.slice(0, max - 1) + '…';
 }
 
-function normalizeLang(language: string): string {
+export function normalizeLang(language: string): string {
   const map: Record<string, string> = {
     typescript: 'ts',
     javascript: 'js',

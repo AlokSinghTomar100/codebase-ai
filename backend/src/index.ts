@@ -11,6 +11,7 @@ import projectsRouter from './routes/projects';
 import ingestRouter from './routes/ingest';
 import progressRouter from './routes/progress';
 import queryRouter from './routes/query';
+import evalRouter from './routes/eval';
 
 async function bootstrap() {
   await fs.mkdir(env.UPLOAD_DIR, { recursive: true });
@@ -34,6 +35,7 @@ async function bootstrap() {
   app.use('/api/projects', progressRouter); // /:id/progress
   app.use('/api/projects', queryRouter); // /:id/query, /:id/suggestions
   app.use('/api/ingest', ingestRouter); // /:id/upload, /:id/github
+  app.use('/api/eval', evalRouter); // /latest
 
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
   app.use(errorHandler);

@@ -13,6 +13,8 @@ import {
 import { publishProgress } from './progress';
 import { cleanupWorkDir } from '../utils/extract';
 import { invalidateBM25 } from './bm25';
+import { contextualizeFileGroups } from './contextualize';
+import { env } from '../config/env';
 
 export interface IngestResult {
   totalFiles: number;
@@ -108,6 +110,82 @@ export async function ingestProject(
     }
 
     // -----------------------------------------------------------------
+    // Phase B2: CONTEXTUALIZING (Anthropic Contextual Retrieval)
+    //   Generate a short situating context for every chunk and prepend it to
+    //   the chunk content used for embedding. Raw content is kept for display.
+    //   Feature-flagged via CONTEXTUAL_RETRIEVAL_ENABLED so demos can fall back.
+    // -----------------------------------------------------------------
+    const embeddingInputs: string[] = new Array(prepared.length);
+    if (env.CONTEXTUAL_RETRIEVAL_ENABLED) {
+      await publishProgress({
+        projectId,
+        phase: 'chunking',
+        message: `Contextualizing ${prepared.length} chunks for retrieval...`,
+        total: prepared.length,
+        done: 0,
+      });
+
+      // Group chunks by file so each file's content serves as a cached prefix.
+      const groups = files.map((file, fileIndex) => {
+        const fileChunks = prepared
+          .map((p, originalIndex) => ({ p, originalIndex }))
+          .filter((x) => x.p.fileIndex === fileIndex);
+        return {
+          filePath: file.relativePath,
+          fileContent: file.content,
+          indices: fileChunks.map((x) => x.originalIndex),
+          chunks: fileChunks.map((x) => ({
+            content: x.p.content,
+            startLine: x.p.startLine,
+            endLine: x.p.endLine,
+            chunkType: x.p.chunkType,
+            chunkName: x.p.chunkName,
+          })),
+        };
+      });
+
+      const ctxStart = Date.now();
+      const contextualized = await contextualizeFileGroups(
+        groups,
+        async (done, total) => {
+          // Publish every 5 chunks (or final) with rate + ETA so the UI can
+          // render a live progress bar and a human-readable time estimate.
+          if (done % 5 === 0 || done === total) {
+            const elapsedSec = (Date.now() - ctxStart) / 1000;
+            const rate = elapsedSec > 0 ? done / elapsedSec : 0;
+            const remaining = total - done;
+            const etaSec = rate > 0 ? Math.round(remaining / rate) : undefined;
+            await publishProgress({
+              projectId,
+              phase: 'chunking',
+              message: etaSec !== undefined
+                ? `Contextualizing ${done}/${total} chunks · ${rate.toFixed(1)}/s · ~${formatEta(etaSec)} remaining`
+                : `Contextualizing ${done}/${total} chunks`,
+              done,
+              total,
+              percent: Math.round((done / total) * 100),
+              meta: { rate: Number(rate.toFixed(2)), etaSec, elapsedSec: Math.round(elapsedSec) },
+            });
+          }
+        }
+      );
+
+      // Scatter back into original order
+      for (let gi = 0; gi < groups.length; gi++) {
+        const indices = groups[gi].indices;
+        const outs = contextualized[gi];
+        for (let ci = 0; ci < indices.length; ci++) {
+          embeddingInputs[indices[ci]] = outs[ci].embeddingInput;
+        }
+      }
+
+      const ctxCount = embeddingInputs.filter((x, i) => x !== prepared[i].content).length;
+      logger.info({ projectId, contextualized: ctxCount, total: prepared.length }, 'Contextual Retrieval applied');
+    } else {
+      for (let i = 0; i < prepared.length; i++) embeddingInputs[i] = prepared[i].content;
+    }
+
+    // -----------------------------------------------------------------
     // Phase C: DB — insert CodeFile + CodeChunk rows
     // -----------------------------------------------------------------
     await publishProgress({
@@ -166,18 +244,26 @@ export async function ingestProject(
       done: 0,
     });
 
+    const embStart = Date.now();
     const embeddings = await embedPassages(
-      prepared.map((p) => p.content),
+      embeddingInputs,
       {
         onProgress: async (done, total) => {
-          if (done % 200 === 0 || done === total) {
+          if (done % 50 === 0 || done === total) {
+            const elapsedSec = (Date.now() - embStart) / 1000;
+            const rate = elapsedSec > 0 ? done / elapsedSec : 0;
+            const remaining = total - done;
+            const etaSec = rate > 0 ? Math.round(remaining / rate) : undefined;
             await publishProgress({
               projectId,
               phase: 'embedding',
-              message: `Embedded ${done}/${total} chunks`,
+              message: etaSec !== undefined
+                ? `Embedding ${done}/${total} chunks · ${rate.toFixed(0)}/s · ~${formatEta(etaSec)} remaining`
+                : `Embedded ${done}/${total} chunks`,
               done,
               total,
               percent: Math.round((done / total) * 100),
+              meta: { rate: Number(rate.toFixed(2)), etaSec },
             });
           }
         },
@@ -272,6 +358,13 @@ export async function ingestProject(
   } finally {
     if (cleanup) await cleanupWorkDir(sourceDir);
   }
+}
+
+function formatEta(sec: number): string {
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return s === 0 ? `${m}m` : `${m}m ${s}s`;
 }
 
 async function setStatus(projectId: string, status: 'SCANNING' | 'CHUNKING' | 'EMBEDDING' | 'STORING' | 'READY' | 'ERROR'): Promise<void> {

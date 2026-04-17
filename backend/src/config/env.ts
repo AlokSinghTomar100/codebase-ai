@@ -26,6 +26,21 @@ const envSchema = z.object({
   MAX_FILES_PER_PROJECT: z.coerce.number().default(5000),
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
+
+  // Retrieval feature flags
+  CONTEXTUAL_RETRIEVAL_ENABLED: z
+    .string()
+    .default('true')
+    .transform((v) => v !== 'false' && v !== '0'),
+  RERANK_ENABLED: z
+    .string()
+    .default('true')
+    .transform((v) => v !== 'false' && v !== '0'),
+  COHERE_API_KEY: z.string().optional(),
+  AGENTIC_MODE_ENABLED: z
+    .string()
+    .default('true')
+    .transform((v) => v !== 'false' && v !== '0'),
 });
 
 const parsed = envSchema.safeParse(process.env);

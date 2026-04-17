@@ -1,0 +1,1039 @@
+{
+  "ranAt": "2026-04-17T19:25:28.089Z",
+  "fixture": {
+    "files": 23,
+    "chunks": 23
+  },
+  "queryCount": 20,
+  "metrics": {
+    "single": {
+      "recallAt5": 0.8333333333333333,
+      "recallAt10": 0.9,
+      "mrr": 0.8291666666666668,
+      "ndcgAt10": 0.7929285205049518,
+      "avgDurationMs": 5079.15,
+      "perQuery": [
+        {
+          "id": "q01",
+          "question": "Where is the password hashed during user registration?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/services/auth.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/services/auth.service.ts",
+            "README.md",
+            "src/repositories/user.repository.ts",
+            "src/routes/auth.routes.ts",
+            "src/controllers/auth.controller.ts",
+            "src/config/redis.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/index.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 4682
+        },
+        {
+          "id": "q02",
+          "question": "How does the JWT middleware verify tokens on protected routes?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/middleware/auth.middleware.ts"
+          ],
+          "retrievedFiles": [
+            "src/middleware/auth.middleware.ts",
+            "README.md",
+            "src/services/auth.service.ts",
+            "src/index.ts",
+            "src/routes/todo.routes.ts",
+            "src/routes/auth.routes.ts",
+            "src/config/env.ts",
+            "src/middleware/rateLimit.middleware.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 3379
+        },
+        {
+          "id": "q03",
+          "question": "How is login rate-limited to prevent credential stuffing?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/middleware/rateLimit.middleware.ts",
+            "src/routes/auth.routes.ts"
+          ],
+          "retrievedFiles": [
+            "src/routes/auth.routes.ts",
+            "src/middleware/rateLimit.middleware.ts",
+            "src/controllers/auth.controller.ts",
+            "src/services/auth.service.ts",
+            "src/routes/todo.routes.ts",
+            "src/services/email.service.ts",
+            "README.md",
+            "src/middleware/auth.middleware.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 7947
+        },
+        {
+          "id": "q04",
+          "question": "Walk me through the full login flow, from the HTTP request to the issued token.",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/controllers/auth.controller.ts",
+            "src/services/auth.service.ts",
+            "src/repositories/user.repository.ts"
+          ],
+          "retrievedFiles": [
+            "src/controllers/auth.controller.ts",
+            "src/services/auth.service.ts",
+            "src/routes/auth.routes.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/index.ts",
+            "src/routes/todo.routes.ts",
+            "README.md",
+            "src/repositories/session.repository.ts"
+          ],
+          "recallAt5": 0.6666666666666666,
+          "recallAt10": 0.6666666666666666,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.7653606369886217,
+          "durationMs": 4221
+        },
+        {
+          "id": "q05",
+          "question": "How do refresh tokens work and how are they stored?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/services/auth.service.ts",
+            "src/repositories/session.repository.ts"
+          ],
+          "retrievedFiles": [
+            "README.md",
+            "src/services/auth.service.ts",
+            "src/controllers/auth.controller.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/services/email.service.ts",
+            "src/repositories/session.repository.ts",
+            "src/routes/auth.routes.ts",
+            "src/config/prisma.ts"
+          ],
+          "recallAt5": 0.5,
+          "recallAt10": 1,
+          "rrFirstHit": 2,
+          "ndcgAt10": 0.6052602440527057,
+          "durationMs": 2596
+        },
+        {
+          "id": "q06",
+          "question": "Where are todos created and what validation runs?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/controllers/todo.controller.ts",
+            "src/services/todo.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/repositories/todo.repository.ts",
+            "README.md",
+            "src/routes/todo.routes.ts",
+            "src/controllers/todo.controller.ts",
+            "src/repositories/user.repository.ts",
+            "src/services/todo.service.ts",
+            "src/config/env.ts",
+            "src/index.ts"
+          ],
+          "recallAt5": 0.5,
+          "recallAt10": 1,
+          "rrFirstHit": 4,
+          "ndcgAt10": 0.48247555939075504,
+          "durationMs": 6338
+        },
+        {
+          "id": "q07",
+          "question": "What happens when a user completes a todo?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/services/todo.service.ts",
+            "src/services/notification.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/services/todo.service.ts",
+            "src/services/notification.service.ts",
+            "src/repositories/todo.repository.ts",
+            "src/routes/todo.routes.ts",
+            "src/controllers/todo.controller.ts",
+            "README.md",
+            "src/index.ts",
+            "src/middleware/auth.middleware.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 6559
+        },
+        {
+          "id": "q08",
+          "question": "How are push notifications delivered?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/services/notification.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/services/todo.service.ts",
+            "src/services/notification.service.ts",
+            "src/controllers/auth.controller.ts",
+            "src/index.ts",
+            "src/services/email.service.ts",
+            "src/repositories/user.repository.ts",
+            "README.md"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 2,
+          "ndcgAt10": 0.6309297535714575,
+          "durationMs": 2657
+        },
+        {
+          "id": "q09",
+          "question": "How are errors turned into HTTP responses?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/middleware/errorHandler.middleware.ts",
+            "src/utils/appError.ts"
+          ],
+          "retrievedFiles": [
+            "src/middleware/errorHandler.middleware.ts",
+            "src/controllers/auth.controller.ts",
+            "src/utils/appError.ts",
+            "src/routes/user.routes.ts",
+            "README.md",
+            "src/controllers/todo.controller.ts",
+            "src/middleware/rateLimit.middleware.ts",
+            "src/index.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.9197207891481876,
+          "durationMs": 6050
+        },
+        {
+          "id": "q10",
+          "question": "What environment variables does the app require at startup?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/config/env.ts"
+          ],
+          "retrievedFiles": [
+            "src/config/env.ts",
+            "src/index.ts",
+            "src/config/prisma.ts",
+            "src/services/auth.service.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/config/redis.ts",
+            "src/services/email.service.ts",
+            "README.md"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 3488
+        },
+        {
+          "id": "q11",
+          "question": "Which routes require the user to be an admin?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/middleware/auth.middleware.ts",
+            "src/routes/user.routes.ts"
+          ],
+          "retrievedFiles": [
+            "src/middleware/auth.middleware.ts",
+            "src/routes/todo.routes.ts",
+            "src/routes/auth.routes.ts",
+            "src/routes/user.routes.ts",
+            "src/controllers/auth.controller.ts",
+            "src/controllers/todo.controller.ts",
+            "src/middleware/rateLimit.middleware.ts",
+            "README.md"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.8772153153380493,
+          "durationMs": 6730
+        },
+        {
+          "id": "q12",
+          "question": "How are email verification links generated and sent?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/services/email.service.ts",
+            "src/services/auth.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/services/email.service.ts",
+            "src/repositories/user.repository.ts",
+            "README.md",
+            "src/controllers/auth.controller.ts",
+            "src/services/auth.service.ts",
+            "src/config/redis.ts",
+            "src/index.ts",
+            "src/routes/todo.routes.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.8503449055347546,
+          "durationMs": 7533
+        },
+        {
+          "id": "q13",
+          "question": "What database models does the app define?",
+          "category": "simple",
+          "expectedFiles": [
+            "prisma/schema.prisma"
+          ],
+          "retrievedFiles": [
+            "src/config/env.ts",
+            "src/index.ts",
+            "src/controllers/todo.controller.ts",
+            "src/repositories/todo.repository.ts",
+            "src/routes/user.routes.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/config/redis.ts",
+            "src/config/prisma.ts"
+          ],
+          "recallAt5": 0,
+          "recallAt10": 0,
+          "rrFirstHit": 0,
+          "ndcgAt10": 0,
+          "durationMs": 2938
+        },
+        {
+          "id": "q14",
+          "question": "How is the cap of 200 active todos enforced?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/services/todo.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/services/todo.service.ts",
+            "src/routes/todo.routes.ts",
+            "src/controllers/todo.controller.ts",
+            "README.md",
+            "src/config/env.ts",
+            "src/repositories/todo.repository.ts",
+            "src/index.ts",
+            "src/services/notification.service.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 6652
+        },
+        {
+          "id": "q15",
+          "question": "How is ownership verified before updating or deleting a todo?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/services/todo.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/routes/todo.routes.ts",
+            "src/controllers/todo.controller.ts",
+            "src/services/todo.service.ts",
+            "src/repositories/todo.repository.ts",
+            "README.md",
+            "src/index.ts",
+            "src/services/notification.service.ts",
+            "src/middleware/auth.middleware.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 3,
+          "ndcgAt10": 0.5,
+          "durationMs": 3900
+        },
+        {
+          "id": "q16",
+          "question": "Where is the Redis client instantiated and what options are passed?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/config/redis.ts"
+          ],
+          "retrievedFiles": [
+            "src/config/redis.ts",
+            "src/config/env.ts",
+            "src/middleware/rateLimit.middleware.ts",
+            "src/services/notification.service.ts",
+            "README.md",
+            "src/controllers/auth.controller.ts",
+            "src/index.ts",
+            "src/config/prisma.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 3356
+        },
+        {
+          "id": "q17",
+          "question": "How is logout implemented server-side?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/controllers/auth.controller.ts",
+            "src/services/auth.service.ts",
+            "src/repositories/session.repository.ts"
+          ],
+          "retrievedFiles": [
+            "src/controllers/auth.controller.ts",
+            "src/routes/auth.routes.ts",
+            "src/services/auth.service.ts",
+            "src/services/email.service.ts",
+            "src/routes/todo.routes.ts",
+            "src/routes/user.routes.ts",
+            "README.md",
+            "src/middleware/auth.middleware.ts"
+          ],
+          "recallAt5": 0.6666666666666666,
+          "recallAt10": 0.6666666666666666,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.7039180890341347,
+          "durationMs": 7705
+        },
+        {
+          "id": "q18",
+          "question": "Which middleware chain protects the /api/todos routes?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/routes/todo.routes.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/middleware/rateLimit.middleware.ts"
+          ],
+          "retrievedFiles": [
+            "src/routes/todo.routes.ts",
+            "src/index.ts",
+            "README.md",
+            "src/controllers/todo.controller.ts",
+            "src/services/todo.service.ts",
+            "src/routes/auth.routes.ts",
+            "src/repositories/todo.repository.ts",
+            "src/middleware/auth.middleware.ts"
+          ],
+          "recallAt5": 0.3333333333333333,
+          "recallAt10": 0.6666666666666666,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.617319681505689,
+          "durationMs": 3575
+        },
+        {
+          "id": "q19",
+          "question": "How do retries work for flaky external calls?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/utils/withRetry.ts"
+          ],
+          "retrievedFiles": [
+            "src/utils/withRetry.ts",
+            "src/config/redis.ts",
+            "src/controllers/todo.controller.ts",
+            "README.md",
+            "src/routes/user.routes.ts",
+            "src/services/todo.service.ts",
+            "src/middleware/rateLimit.middleware.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 3010
+        },
+        {
+          "id": "q20",
+          "question": "From the request arriving at /api/auth/login to the JWT being signed, what functions run in order?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/routes/auth.routes.ts",
+            "src/controllers/auth.controller.ts",
+            "src/services/auth.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/controllers/auth.controller.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/services/auth.service.ts",
+            "src/routes/auth.routes.ts",
+            "src/services/email.service.ts",
+            "src/middleware/errorHandler.middleware.ts",
+            "src/routes/todo.routes.ts",
+            "src/controllers/todo.controller.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.9060254355346823,
+          "durationMs": 8267
+        }
+      ]
+    },
+    "agentic": {
+      "recallAt5": 0.8833333333333332,
+      "recallAt10": 0.9166666666666666,
+      "mrr": 0.8916666666666668,
+      "ndcgAt10": 0.855020226745159,
+      "avgDurationMs": 20874.55,
+      "perQuery": [
+        {
+          "id": "q01",
+          "question": "Where is the password hashed during user registration?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/services/auth.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/services/auth.service.ts",
+            "src/controllers/auth.controller.ts",
+            "README.md",
+            "src/routes/auth.routes.ts",
+            "src/repositories/user.repository.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/routes/user.routes.ts",
+            "src/repositories/session.repository.ts",
+            "src/index.ts",
+            "src/config/redis.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 13040
+        },
+        {
+          "id": "q02",
+          "question": "How does the JWT middleware verify tokens on protected routes?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/middleware/auth.middleware.ts"
+          ],
+          "retrievedFiles": [
+            "src/services/auth.service.ts",
+            "src/middleware/auth.middleware.ts",
+            "README.md",
+            "src/services/email.service.ts",
+            "src/controllers/auth.controller.ts",
+            "src/routes/auth.routes.ts",
+            "src/routes/todo.routes.ts",
+            "src/index.ts",
+            "src/repositories/session.repository.ts",
+            "src/middleware/rateLimit.middleware.ts",
+            "src/routes/user.routes.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 2,
+          "ndcgAt10": 0.6309297535714575,
+          "durationMs": 20141
+        },
+        {
+          "id": "q03",
+          "question": "How is login rate-limited to prevent credential stuffing?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/middleware/rateLimit.middleware.ts",
+            "src/routes/auth.routes.ts"
+          ],
+          "retrievedFiles": [
+            "src/routes/auth.routes.ts",
+            "README.md",
+            "src/middleware/rateLimit.middleware.ts",
+            "src/routes/todo.routes.ts",
+            "src/services/auth.service.ts",
+            "src/controllers/auth.controller.ts",
+            "src/services/email.service.ts",
+            "src/config/redis.ts",
+            "src/repositories/user.repository.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/middleware/errorHandler.middleware.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.9197207891481876,
+          "durationMs": 18687
+        },
+        {
+          "id": "q04",
+          "question": "Walk me through the full login flow, from the HTTP request to the issued token.",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/controllers/auth.controller.ts",
+            "src/services/auth.service.ts",
+            "src/repositories/user.repository.ts"
+          ],
+          "retrievedFiles": [
+            "src/controllers/auth.controller.ts",
+            "src/services/auth.service.ts",
+            "src/middleware/auth.middleware.ts",
+            "README.md",
+            "src/routes/auth.routes.ts",
+            "src/index.ts",
+            "src/repositories/user.repository.ts",
+            "src/middleware/errorHandler.middleware.ts",
+            "src/repositories/session.repository.ts",
+            "src/controllers/todo.controller.ts",
+            "src/routes/user.routes.ts",
+            "src/routes/todo.routes.ts"
+          ],
+          "recallAt5": 0.6666666666666666,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.9217868789962071,
+          "durationMs": 11323
+        },
+        {
+          "id": "q05",
+          "question": "How do refresh tokens work and how are they stored?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/services/auth.service.ts",
+            "src/repositories/session.repository.ts"
+          ],
+          "retrievedFiles": [
+            "src/controllers/auth.controller.ts",
+            "README.md",
+            "src/services/auth.service.ts",
+            "src/routes/auth.routes.ts",
+            "src/repositories/session.repository.ts",
+            "src/utils/withRetry.ts",
+            "src/middleware/rateLimit.middleware.ts",
+            "src/services/email.service.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/config/env.ts",
+            "src/config/prisma.ts",
+            "src/config/redis.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 3,
+          "ndcgAt10": 0.5437713091520254,
+          "durationMs": 17083
+        },
+        {
+          "id": "q06",
+          "question": "Where are todos created and what validation runs?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/controllers/todo.controller.ts",
+            "src/services/todo.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/services/todo.service.ts",
+            "src/controllers/todo.controller.ts",
+            "src/repositories/todo.repository.ts",
+            "src/routes/todo.routes.ts",
+            "README.md",
+            "src/config/env.ts",
+            "src/services/notification.service.ts",
+            "src/config/logger.ts",
+            "src/services/email.service.ts",
+            "src/services/auth.service.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 21915
+        },
+        {
+          "id": "q07",
+          "question": "What happens when a user completes a todo?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/services/todo.service.ts",
+            "src/services/notification.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/services/notification.service.ts",
+            "src/services/todo.service.ts",
+            "src/repositories/todo.repository.ts",
+            "src/controllers/todo.controller.ts",
+            "src/routes/todo.routes.ts",
+            "README.md",
+            "src/index.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 10039
+        },
+        {
+          "id": "q08",
+          "question": "How are push notifications delivered?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/services/notification.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/services/notification.service.ts",
+            "src/services/email.service.ts",
+            "src/services/todo.service.ts",
+            "src/config/redis.ts",
+            "src/services/auth.service.ts",
+            "src/controllers/auth.controller.ts",
+            "src/utils/withRetry.ts",
+            "src/repositories/user.repository.ts",
+            "src/config/logger.ts",
+            "src/controllers/todo.controller.ts",
+            "README.md"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 17827
+        },
+        {
+          "id": "q09",
+          "question": "How are errors turned into HTTP responses?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/middleware/errorHandler.middleware.ts",
+            "src/utils/appError.ts"
+          ],
+          "retrievedFiles": [
+            "src/middleware/errorHandler.middleware.ts",
+            "src/utils/appError.ts",
+            "src/controllers/auth.controller.ts",
+            "README.md",
+            "src/controllers/todo.controller.ts",
+            "src/index.ts",
+            "src/services/email.service.ts",
+            "src/middleware/rateLimit.middleware.ts",
+            "src/routes/user.routes.ts",
+            "src/services/auth.service.ts",
+            "src/routes/auth.routes.ts",
+            "src/middleware/auth.middleware.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 23283
+        },
+        {
+          "id": "q10",
+          "question": "What environment variables does the app require at startup?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/config/env.ts"
+          ],
+          "retrievedFiles": [
+            "src/config/env.ts",
+            "src/index.ts",
+            "src/config/redis.ts",
+            "src/config/prisma.ts",
+            "src/services/auth.service.ts",
+            "README.md",
+            "src/config/logger.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/controllers/auth.controller.ts",
+            "src/controllers/todo.controller.ts",
+            "src/services/email.service.ts",
+            "src/routes/todo.routes.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 8942
+        },
+        {
+          "id": "q11",
+          "question": "Which routes require the user to be an admin?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/middleware/auth.middleware.ts",
+            "src/routes/user.routes.ts"
+          ],
+          "retrievedFiles": [
+            "src/middleware/auth.middleware.ts",
+            "src/routes/todo.routes.ts",
+            "README.md",
+            "src/routes/user.routes.ts",
+            "src/config/env.ts",
+            "src/routes/auth.routes.ts",
+            "src/index.ts",
+            "src/controllers/auth.controller.ts",
+            "src/services/auth.service.ts",
+            "src/middleware/errorHandler.middleware.ts",
+            "src/repositories/user.repository.ts",
+            "src/controllers/todo.controller.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.8772153153380493,
+          "durationMs": 18450
+        },
+        {
+          "id": "q12",
+          "question": "How are email verification links generated and sent?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/services/email.service.ts",
+            "src/services/auth.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/services/email.service.ts",
+            "src/repositories/user.repository.ts",
+            "src/services/auth.service.ts",
+            "README.md",
+            "src/config/env.ts",
+            "src/controllers/auth.controller.ts",
+            "src/config/prisma.ts",
+            "src/controllers/todo.controller.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/utils/withRetry.ts",
+            "src/routes/user.routes.ts",
+            "src/middleware/rateLimit.middleware.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.9197207891481876,
+          "durationMs": 21351
+        },
+        {
+          "id": "q13",
+          "question": "What database models does the app define?",
+          "category": "simple",
+          "expectedFiles": [
+            "prisma/schema.prisma"
+          ],
+          "retrievedFiles": [
+            "src/config/env.ts",
+            "README.md",
+            "src/config/logger.ts",
+            "src/routes/user.routes.ts",
+            "src/utils/withRetry.ts",
+            "src/middleware/rateLimit.middleware.ts",
+            "src/services/auth.service.ts",
+            "src/repositories/session.repository.ts",
+            "src/controllers/auth.controller.ts",
+            "src/services/todo.service.ts",
+            "src/repositories/todo.repository.ts",
+            "src/config/redis.ts"
+          ],
+          "recallAt5": 0,
+          "recallAt10": 0,
+          "rrFirstHit": 0,
+          "ndcgAt10": 0,
+          "durationMs": 13425
+        },
+        {
+          "id": "q14",
+          "question": "How is the cap of 200 active todos enforced?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/services/todo.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/services/todo.service.ts",
+            "src/routes/todo.routes.ts",
+            "src/controllers/todo.controller.ts",
+            "README.md",
+            "src/repositories/todo.repository.ts",
+            "src/services/notification.service.ts",
+            "src/index.ts",
+            "src/middleware/rateLimit.middleware.ts",
+            "src/routes/user.routes.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 16562
+        },
+        {
+          "id": "q15",
+          "question": "How is ownership verified before updating or deleting a todo?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/services/todo.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/services/todo.service.ts",
+            "src/repositories/user.repository.ts",
+            "README.md",
+            "src/controllers/todo.controller.ts",
+            "src/routes/todo.routes.ts",
+            "src/services/email.service.ts",
+            "src/repositories/todo.repository.ts",
+            "src/controllers/auth.controller.ts",
+            "src/services/auth.service.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/repositories/session.repository.ts",
+            "src/services/notification.service.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 19679
+        },
+        {
+          "id": "q16",
+          "question": "Where is the Redis client instantiated and what options are passed?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/config/redis.ts"
+          ],
+          "retrievedFiles": [
+            "src/config/redis.ts",
+            "src/config/prisma.ts",
+            "src/services/notification.service.ts",
+            "README.md",
+            "src/middleware/rateLimit.middleware.ts",
+            "src/config/env.ts",
+            "src/index.ts",
+            "src/controllers/auth.controller.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 20381
+        },
+        {
+          "id": "q17",
+          "question": "How is logout implemented server-side?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/controllers/auth.controller.ts",
+            "src/services/auth.service.ts",
+            "src/repositories/session.repository.ts"
+          ],
+          "retrievedFiles": [
+            "src/controllers/auth.controller.ts",
+            "src/routes/auth.routes.ts",
+            "src/services/auth.service.ts",
+            "src/middleware/errorHandler.middleware.ts",
+            "README.md",
+            "src/middleware/auth.middleware.ts",
+            "src/services/email.service.ts",
+            "src/index.ts",
+            "src/config/prisma.ts",
+            "src/controllers/todo.controller.ts",
+            "src/repositories/session.repository.ts",
+            "src/routes/todo.routes.ts"
+          ],
+          "recallAt5": 0.6666666666666666,
+          "recallAt10": 0.6666666666666666,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.7039180890341347,
+          "durationMs": 16569
+        },
+        {
+          "id": "q18",
+          "question": "Which middleware chain protects the /api/todos routes?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/routes/todo.routes.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/middleware/rateLimit.middleware.ts"
+          ],
+          "retrievedFiles": [
+            "src/routes/todo.routes.ts",
+            "README.md",
+            "src/index.ts",
+            "src/controllers/todo.controller.ts",
+            "src/services/todo.service.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/middleware/errorHandler.middleware.ts",
+            "src/repositories/todo.repository.ts"
+          ],
+          "recallAt5": 0.3333333333333333,
+          "recallAt10": 0.6666666666666666,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.6364391809889587,
+          "durationMs": 17116
+        },
+        {
+          "id": "q19",
+          "question": "How do retries work for flaky external calls?",
+          "category": "simple",
+          "expectedFiles": [
+            "src/utils/withRetry.ts"
+          ],
+          "retrievedFiles": [
+            "src/utils/withRetry.ts",
+            "src/config/redis.ts",
+            "src/middleware/errorHandler.middleware.ts",
+            "README.md",
+            "src/middleware/rateLimit.middleware.ts",
+            "src/services/auth.service.ts",
+            "src/controllers/auth.controller.ts",
+            "src/routes/user.routes.ts",
+            "src/config/prisma.ts",
+            "src/utils/appError.ts",
+            "src/config/logger.ts",
+            "src/routes/todo.routes.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 1,
+          "durationMs": 16345
+        },
+        {
+          "id": "q20",
+          "question": "From the request arriving at /api/auth/login to the JWT being signed, what functions run in order?",
+          "category": "multi-hop",
+          "expectedFiles": [
+            "src/routes/auth.routes.ts",
+            "src/controllers/auth.controller.ts",
+            "src/services/auth.service.ts"
+          ],
+          "retrievedFiles": [
+            "src/routes/auth.routes.ts",
+            "src/controllers/auth.controller.ts",
+            "README.md",
+            "src/index.ts",
+            "src/services/auth.service.ts",
+            "src/middleware/auth.middleware.ts",
+            "src/routes/todo.routes.ts",
+            "src/config/env.ts"
+          ],
+          "recallAt5": 1,
+          "recallAt10": 1,
+          "rrFirstHit": 1,
+          "ndcgAt10": 0.9469024295259745,
+          "durationMs": 95333
+        }
+      ]
+    }
+  },
+  "delta": {
+    "recallAt5": 0.04999999999999993,
+    "recallAt10": 0.016666666666666607,
+    "mrr": 0.0625,
+    "ndcgAt10": 0.06209170624020721,
+    "overall": {
+      "simpleQueries": 9,
+      "multiHopQueries": 11
+    }
+  }
+}

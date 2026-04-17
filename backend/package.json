@@ -17,11 +17,17 @@
     "test:pipeline": "tsx scripts/test-pipeline.ts",
     "test:qa": "tsx scripts/test-qa.ts",
     "test:qa:stream": "tsx scripts/test-qa-stream.ts",
-    "test:hybrid": "tsx scripts/test-hybrid.ts"
+    "test:hybrid": "tsx scripts/test-hybrid.ts",
+    "test:contextual": "tsx scripts/test-contextual.ts",
+    "test:rerank": "tsx scripts/test-rerank.ts",
+    "test:diagram": "tsx scripts/test-diagram.ts",
+    "test:agentic": "tsx scripts/test-agentic.ts",
+    "eval": "tsx scripts/eval.ts"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
     "@qdrant/js-client-rest": "^1.12.0",
+    "cohere-ai": "^8.0.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.1",

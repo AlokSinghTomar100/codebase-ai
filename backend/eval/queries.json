@@ -1,0 +1,145 @@
+{
+  "description": "Ground-truth eval set for the eval/fixture Todo API codebase. Each query lists the file paths that MUST appear in top-k retrieved sources to count as recall. category=simple queries target a single file; category=multi-hop require stitching multiple files. expectsAgenticWin=true queries are ones we expect agentic mode to outperform single-shot on.",
+  "queries": [
+    {
+      "id": "q01",
+      "question": "Where is the password hashed during user registration?",
+      "category": "simple",
+      "expectedFiles": ["src/services/auth.service.ts"],
+      "expectsAgenticWin": false
+    },
+    {
+      "id": "q02",
+      "question": "How does the JWT middleware verify tokens on protected routes?",
+      "category": "simple",
+      "expectedFiles": ["src/middleware/auth.middleware.ts"],
+      "expectsAgenticWin": false
+    },
+    {
+      "id": "q03",
+      "question": "How is login rate-limited to prevent credential stuffing?",
+      "category": "multi-hop",
+      "expectedFiles": ["src/middleware/rateLimit.middleware.ts", "src/routes/auth.routes.ts"],
+      "expectsAgenticWin": true
+    },
+    {
+      "id": "q04",
+      "question": "Walk me through the full login flow, from the HTTP request to the issued token.",
+      "category": "multi-hop",
+      "expectedFiles": ["src/controllers/auth.controller.ts", "src/services/auth.service.ts", "src/repositories/user.repository.ts"],
+      "expectsAgenticWin": true
+    },
+    {
+      "id": "q05",
+      "question": "How do refresh tokens work and how are they stored?",
+      "category": "multi-hop",
+      "expectedFiles": ["src/services/auth.service.ts", "src/repositories/session.repository.ts"],
+      "expectsAgenticWin": true
+    },
+    {
+      "id": "q06",
+      "question": "Where are todos created and what validation runs?",
+      "category": "multi-hop",
+      "expectedFiles": ["src/controllers/todo.controller.ts", "src/services/todo.service.ts"],
+      "expectsAgenticWin": false
+    },
+    {
+      "id": "q07",
+      "question": "What happens when a user completes a todo?",
+      "category": "multi-hop",
+      "expectedFiles": ["src/services/todo.service.ts", "src/services/notification.service.ts"],
+      "expectsAgenticWin": true
+    },
+    {
+      "id": "q08",
+      "question": "How are push notifications delivered?",
+      "category": "simple",
+      "expectedFiles": ["src/services/notification.service.ts"],
+      "expectsAgenticWin": false
+    },
+    {
+      "id": "q09",
+      "question": "How are errors turned into HTTP responses?",
+      "category": "multi-hop",
+      "expectedFiles": ["src/middleware/errorHandler.middleware.ts", "src/utils/appError.ts"],
+      "expectsAgenticWin": true
+    },
+    {
+      "id": "q10",
+      "question": "What environment variables does the app require at startup?",
+      "category": "simple",
+      "expectedFiles": ["src/config/env.ts"],
+      "expectsAgenticWin": false
+    },
+    {
+      "id": "q11",
+      "question": "Which routes require the user to be an admin?",
+      "category": "multi-hop",
+      "expectedFiles": ["src/middleware/auth.middleware.ts", "src/routes/user.routes.ts"],
+      "expectsAgenticWin": true
+    },
+    {
+      "id": "q12",
+      "question": "How are email verification links generated and sent?",
+      "category": "multi-hop",
+      "expectedFiles": ["src/services/email.service.ts", "src/services/auth.service.ts"],
+      "expectsAgenticWin": true
+    },
+    {
+      "id": "q13",
+      "question": "What database models does the app define?",
+      "category": "simple",
+      "expectedFiles": ["prisma/schema.prisma"],
+      "expectsAgenticWin": false
+    },
+    {
+      "id": "q14",
+      "question": "How is the cap of 200 active todos enforced?",
+      "category": "simple",
+      "expectedFiles": ["src/services/todo.service.ts"],
+      "expectsAgenticWin": false
+    },
+    {
+      "id": "q15",
+      "question": "How is ownership verified before updating or deleting a todo?",
+      "category": "simple",
+      "expectedFiles": ["src/services/todo.service.ts"],
+      "expectsAgenticWin": false
+    },
+    {
+      "id": "q16",
+      "question": "Where is the Redis client instantiated and what options are passed?",
+      "category": "simple",
+      "expectedFiles": ["src/config/redis.ts"],
+      "expectsAgenticWin": false
+    },
+    {
+      "id": "q17",
+      "question": "How is logout implemented server-side?",
+      "category": "multi-hop",
+      "expectedFiles": ["src/controllers/auth.controller.ts", "src/services/auth.service.ts", "src/repositories/session.repository.ts"],
+      "expectsAgenticWin": true
+    },
+    {
+      "id": "q18",
+      "question": "Which middleware chain protects the /api/todos routes?",
+      "category": "multi-hop",
+      "expectedFiles": ["src/routes/todo.routes.ts", "src/middleware/auth.middleware.ts", "src/middleware/rateLimit.middleware.ts"],
+      "expectsAgenticWin": true
+    },
+    {
+      "id": "q19",
+      "question": "How do retries work for flaky external calls?",
+      "category": "simple",
+      "expectedFiles": ["src/utils/withRetry.ts"],
+      "expectsAgenticWin": false
+    },
+    {
+      "id": "q20",
+      "question": "From the request arriving at /api/auth/login to the JWT being signed, what functions run in order?",
+      "category": "multi-hop",
+      "expectedFiles": ["src/routes/auth.routes.ts", "src/controllers/auth.controller.ts", "src/services/auth.service.ts"],
+      "expectsAgenticWin": true
+    }
+  ]
+}

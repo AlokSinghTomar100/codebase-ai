@@ -44,13 +44,27 @@ export async function hybridSearch(
   const finalLimit = opts.finalLimit ?? 12;
   const k = opts.rrfK ?? 60;
 
-  // Run everything in parallel
+  // Run everything in parallel — log each independently so a hang is traceable
+  const timed = async <T>(label: string, p: Promise<T>): Promise<T> => {
+    const t0 = Date.now();
+    try {
+      const out = await p;
+      logger.info({ projectId, label, ms: Date.now() - t0 }, `hybrid: ${label} done`);
+      return out;
+    } catch (err) {
+      logger.error({ projectId, label, ms: Date.now() - t0, err }, `hybrid: ${label} FAILED`);
+      throw err;
+    }
+  };
   const [dense, sparse, focused] = await Promise.all([
-    denseSearch(collectionName, queryVector, { limit: denseLimit }),
-    bm25Search(projectId, query, sparseLimit),
-    opts.focusedFilters
-      ? denseSearch(collectionName, queryVector, { limit: focusedLimit, filters: opts.focusedFilters })
-      : Promise.resolve([] as SearchHit[]),
+    timed('dense', denseSearch(collectionName, queryVector, { limit: denseLimit })),
+    timed('sparse', bm25Search(projectId, query, sparseLimit)),
+    timed(
+      'focused',
+      opts.focusedFilters
+        ? denseSearch(collectionName, queryVector, { limit: focusedLimit, filters: opts.focusedFilters })
+        : Promise.resolve([] as SearchHit[])
+    ),
   ]);
 
   // Index dense results by chunk_id for quick enrichment
@@ -60,6 +74,7 @@ export async function hybridSearch(
   // Resolve BM25 vectorIds → chunk_ids, then pull payloads out of dense hits
   // when available (saves a round-trip). For misses, we hydrate from Prisma.
   const sparseVectorIds = sparse.map((s) => s.vectorId);
+  const hydrateT0 = Date.now();
   const missingChunkRows = sparseVectorIds.length
     ? await prisma.codeChunk.findMany({
         where: { vectorId: { in: sparseVectorIds } },
@@ -77,6 +92,10 @@ export async function hybridSearch(
         },
       })
     : [];
+  logger.info(
+    { projectId, rows: missingChunkRows.length, ms: Date.now() - hydrateT0 },
+    'hybrid: prisma hydrate done'
+  );
   const chunkByVectorId = new Map(missingChunkRows.map((c) => [c.vectorId, c]));
 
   // Initialize fusion map keyed by chunk_id (DB id)
