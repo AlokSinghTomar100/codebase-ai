@@ -1,0 +1,128 @@
+// Codebase Lens — Prisma Schema
+// Provider: PostgreSQL (Neon)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL")
+}
+
+// =====================================================
+// PROJECT — a single ingested codebase
+// =====================================================
+model Project {
+  id               String        @id @default(cuid())
+  name             String
+  description      String?
+  sourceType       SourceType    @default(ZIP)
+  sourceUrl        String?
+  status           ProjectStatus @default(PENDING)
+  errorMessage     String?
+  totalFiles       Int           @default(0)
+  totalChunks      Int           @default(0)
+  totalTokens      Int           @default(0)
+  qdrantCollection String?       @unique
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  files   CodeFile[]
+  queries Query[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+// =====================================================
+// CODE FILE — one file within a project
+// =====================================================
+model CodeFile {
+  id        String   @id @default(cuid())
+  projectId String
+  path      String
+  language  String
+  fileType  String   // controller, model, service, config, test, doc, other
+  layer     String   // api, data, business, presentation, infrastructure, unknown
+  sizeBytes Int
+  lineCount Int
+  createdAt DateTime @default(now())
+
+  project Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  chunks  CodeChunk[]
+
+  @@unique([projectId, path])
+  @@index([projectId, fileType])
+  @@index([projectId, language])
+}
+
+// =====================================================
+// CODE CHUNK — AST-bounded segment of a file
+// =====================================================
+model CodeChunk {
+  id         String    @id @default(cuid())
+  fileId     String
+  vectorId   String    @unique // numeric-string id used in Qdrant
+  content    String    @db.Text
+  chunkType  ChunkType
+  chunkName  String?
+  startLine  Int
+  endLine    Int
+  tokenCount Int
+  createdAt  DateTime  @default(now())
+
+  file CodeFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@index([fileId])
+  @@index([chunkType])
+}
+
+// =====================================================
+// QUERY — user question + answer history
+// =====================================================
+model Query {
+  id         String   @id @default(cuid())
+  projectId  String
+  question   String   @db.Text
+  answer     String   @db.Text
+  sources    Json     // array of {chunkId, filePath, startLine, endLine, score, snippet, chunkType, chunkName}
+  model      String
+  tokensUsed Int      @default(0)
+  durationMs Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+}
+
+// =====================================================
+// ENUMS
+// =====================================================
+enum ProjectStatus {
+  PENDING
+  EXTRACTING
+  SCANNING
+  CHUNKING
+  EMBEDDING
+  STORING
+  READY
+  ERROR
+}
+
+enum SourceType {
+  ZIP
+  GITHUB
+  LOCAL
+}
+
+enum ChunkType {
+  FILE
+  CLASS
+  FUNCTION
+  METHOD
+  MODULE
+  BLOCK
+}
