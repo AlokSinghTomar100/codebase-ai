@@ -1,3 +1,4 @@
+import type { ChatCompletionMessageParam } from 'openai/resources/chat/completions';
 import { getOpenAI } from '../config/openai';
 import { env } from '../config/env';
 import { prisma } from '../config/prisma';
@@ -18,6 +19,10 @@ Your job is to answer the question using ONLY the provided code, with these rule
 5. If the provided snippets don't fully answer the question, say what's missing and where
    the user might look next. Don't invent code or behavior that isn't in the snippets.
 6. Prefer 2–4 short paragraphs over a single long one. Use bullets for lists of related items.`;
+
+// ------------------------------------------------------------------
+// Types
+// ------------------------------------------------------------------
 
 export interface QuerySource {
   chunkId: string;
@@ -41,13 +46,25 @@ export interface QueryResult {
   queryId: string;
 }
 
-/**
- * Answer a natural-language question about a project using RAG.
- */
-export async function answerQuestion(projectId: string, question: string): Promise<QueryResult> {
-  const startTime = Date.now();
+export type StreamEvent =
+  | { type: 'sources'; sources: QuerySource[] }
+  | { type: 'token'; delta: string }
+  | { type: 'done'; queryId: string; model: string; durationMs: number }
+  | { type: 'error'; message: string };
 
-  // 1. Load project + collection name
+// ------------------------------------------------------------------
+// Core: context preparation (shared by streaming + non-streaming)
+// ------------------------------------------------------------------
+
+interface PreparedContext {
+  project: { id: string; qdrantCollection: string };
+  topHits: SearchHit[];
+  messages: ChatCompletionMessageParam[];
+  model: string;
+  sources: QuerySource[];
+}
+
+async function prepareContext(projectId: string, question: string): Promise<PreparedContext | { empty: true; project: { id: string } }> {
   const project = await prisma.project.findUnique({
     where: { id: projectId },
     select: { id: true, status: true, qdrantCollection: true },
@@ -57,42 +74,13 @@ export async function answerQuestion(projectId: string, question: string): Promi
     throw new Error(`Project is not ready for queries (status: ${project.status})`);
   }
 
-  // 2. Embed the question
   const queryVector = await embedQuery(question);
-
-  // 3. Dual search: general + intent-focused
   const intentFilter = detectIntent(question);
   const hits = await dualSearch(project.qdrantCollection, queryVector, intentFilter);
-
-  // Take top 8 after dedup
   const topHits = hits.slice(0, 8);
 
-  if (topHits.length === 0) {
-    const empty: QueryResult = {
-      answer:
-        "I couldn't find any code relevant to that question. Try rephrasing, or be more specific about what component / behavior you're asking about.",
-      sources: [],
-      model: env.OPENAI_CHAT_MODEL,
-      tokensUsed: 0,
-      durationMs: Date.now() - startTime,
-      queryId: '',
-    };
-    const record = await prisma.query.create({
-      data: {
-        projectId,
-        question,
-        answer: empty.answer,
-        sources: [],
-        model: empty.model,
-        tokensUsed: 0,
-        durationMs: empty.durationMs,
-      },
-    });
-    empty.queryId = record.id;
-    return empty;
-  }
+  if (topHits.length === 0) return { empty: true, project: { id: project.id } };
 
-  // 4. Build the context string
   const context = topHits
     .map((h, i) => {
       const { file_path, start_line, end_line, language, content, chunk_name } = h.payload;
@@ -104,29 +92,23 @@ ${content}
     })
     .join('\n\n');
 
-  // 5. Choose model — use larger model when we have many hits / complex context
   const model = topHits.length >= 6 ? env.OPENAI_CHAT_MODEL_LARGE : env.OPENAI_CHAT_MODEL;
-  const openai = getOpenAI();
+  const messages: ChatCompletionMessageParam[] = [
+    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'user', content: `**Question:** ${question}\n\n**Relevant code from the project:**\n\n${context}` },
+  ];
 
-  const completion = await openai.chat.completions.create({
+  return {
+    project: { id: project.id, qdrantCollection: project.qdrantCollection },
+    topHits,
+    messages,
     model,
-    temperature: 0.2,
-    max_tokens: 1800,
-    messages: [
-      { role: 'system', content: SYSTEM_PROMPT },
-      {
-        role: 'user',
-        content: `**Question:** ${question}\n\n**Relevant code from the project:**\n\n${context}`,
-      },
-    ],
-  });
+    sources: buildSources(topHits),
+  };
+}
 
-  const answer = completion.choices[0]?.message.content?.trim() ?? '';
-  const tokensUsed = completion.usage?.total_tokens ?? 0;
-  const durationMs = Date.now() - startTime;
-
-  // 6. Build sources array
-  const sources: QuerySource[] = topHits.map((h) => ({
+function buildSources(topHits: SearchHit[]): QuerySource[] {
+  return topHits.map((h) => ({
     chunkId: h.payload.chunk_id,
     filePath: h.payload.file_path,
     startLine: h.payload.start_line,
@@ -138,8 +120,17 @@ ${content}
     language: h.payload.language,
     fileType: h.payload.file_type,
   }));
+}
 
-  // 7. Persist query history
+async function persistQuery(
+  projectId: string,
+  question: string,
+  answer: string,
+  sources: QuerySource[],
+  model: string,
+  tokensUsed: number,
+  durationMs: number
+): Promise<string> {
   const record = await prisma.query.create({
     data: {
       projectId,
@@ -151,15 +142,122 @@ ${content}
       durationMs,
     },
   });
-
-  logger.info({ projectId, model, tokensUsed, durationMs, hits: topHits.length }, 'Query answered');
-
-  return { answer, sources, model, tokensUsed, durationMs, queryId: record.id };
+  return record.id;
 }
 
 // ------------------------------------------------------------------
-// Intent detection — map question keywords to likely file_type filters.
-// Reused in the dualSearch to boost recall for domain-specific queries.
+// Non-streaming answer (existing public API)
+// ------------------------------------------------------------------
+
+export async function answerQuestion(projectId: string, question: string): Promise<QueryResult> {
+  const startTime = Date.now();
+  const prep = await prepareContext(projectId, question);
+
+  if ('empty' in prep) {
+    const empty: Omit<QueryResult, 'queryId'> = {
+      answer:
+        "I couldn't find any code relevant to that question. Try rephrasing, or be more specific about what component / behavior you're asking about.",
+      sources: [],
+      model: env.OPENAI_CHAT_MODEL,
+      tokensUsed: 0,
+      durationMs: Date.now() - startTime,
+    };
+    const queryId = await persistQuery(prep.project.id, question, empty.answer, [], empty.model, 0, empty.durationMs);
+    return { ...empty, queryId };
+  }
+
+  const openai = getOpenAI();
+  const completion = await openai.chat.completions.create({
+    model: prep.model,
+    temperature: 0.2,
+    max_tokens: 1800,
+    messages: prep.messages,
+  });
+
+  const answer = completion.choices[0]?.message.content?.trim() ?? '';
+  const tokensUsed = completion.usage?.total_tokens ?? 0;
+  const durationMs = Date.now() - startTime;
+  const queryId = await persistQuery(prep.project.id, question, answer, prep.sources, prep.model, tokensUsed, durationMs);
+
+  logger.info(
+    { projectId, model: prep.model, tokensUsed, durationMs, hits: prep.topHits.length },
+    'Query answered'
+  );
+
+  return { answer, sources: prep.sources, model: prep.model, tokensUsed, durationMs, queryId };
+}
+
+// ------------------------------------------------------------------
+// Streaming answer (SSE-friendly async generator)
+//
+// Usage:
+//   for await (const ev of answerQuestionStream(id, q)) { ... }
+//
+// Events:
+//   { type: 'sources', sources }  — fires first, before any tokens
+//   { type: 'token', delta }      — each streamed chunk
+//   { type: 'done', queryId }     — terminal on success
+//   { type: 'error', message }    — terminal on failure
+// ------------------------------------------------------------------
+
+export async function* answerQuestionStream(
+  projectId: string,
+  question: string
+): AsyncGenerator<StreamEvent, void, void> {
+  const startTime = Date.now();
+
+  let prep: Awaited<ReturnType<typeof prepareContext>>;
+  try {
+    prep = await prepareContext(projectId, question);
+  } catch (err) {
+    yield { type: 'error', message: err instanceof Error ? err.message : 'Failed to prepare context' };
+    return;
+  }
+
+  if ('empty' in prep) {
+    const answer =
+      "I couldn't find any code relevant to that question. Try rephrasing, or be more specific about what component / behavior you're asking about.";
+    yield { type: 'sources', sources: [] };
+    yield { type: 'token', delta: answer };
+    const durationMs = Date.now() - startTime;
+    const queryId = await persistQuery(prep.project.id, question, answer, [], env.OPENAI_CHAT_MODEL, 0, durationMs);
+    yield { type: 'done', queryId, model: env.OPENAI_CHAT_MODEL, durationMs };
+    return;
+  }
+
+  yield { type: 'sources', sources: prep.sources };
+
+  const openai = getOpenAI();
+  let answer = '';
+  try {
+    const stream = await openai.chat.completions.create({
+      model: prep.model,
+      temperature: 0.2,
+      max_tokens: 1800,
+      stream: true,
+      messages: prep.messages,
+    });
+
+    for await (const chunk of stream) {
+      const delta = chunk.choices[0]?.delta?.content ?? '';
+      if (delta) {
+        answer += delta;
+        yield { type: 'token', delta };
+      }
+    }
+  } catch (err) {
+    yield { type: 'error', message: err instanceof Error ? err.message : 'LLM streaming failed' };
+    return;
+  }
+
+  const durationMs = Date.now() - startTime;
+  const queryId = await persistQuery(prep.project.id, question, answer.trim(), prep.sources, prep.model, 0, durationMs);
+  logger.info({ projectId, model: prep.model, durationMs, hits: prep.topHits.length }, 'Query answered (stream)');
+  yield { type: 'done', queryId, model: prep.model, durationMs };
+}
+
+// ------------------------------------------------------------------
+// Intent detection
 // ------------------------------------------------------------------
 
 const INTENT_RULES: Array<{ keywords: string[]; filters: SearchFilters }> = [
@@ -224,9 +322,10 @@ function normalizeLang(language: string): string {
   return map[language] ?? language;
 }
 
-/**
- * Suggest starter questions for a newly-ingested project, based on its file types.
- */
+// ------------------------------------------------------------------
+// Starter-question suggestions
+// ------------------------------------------------------------------
+
 export async function suggestStarterQuestions(projectId: string): Promise<string[]> {
   const files = await prisma.codeFile.findMany({
     where: { projectId },

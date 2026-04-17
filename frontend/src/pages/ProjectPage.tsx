@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { api, type Project, type QuerySource } from '../lib/api';
+import { api, type Project } from '../lib/api';
 import StatusBadge from '../components/StatusBadge';
 import ProgressTracker from '../components/ProgressTracker';
 import ChatMessage, { type ChatMessageData } from '../components/ChatMessage';
@@ -15,6 +15,7 @@ export default function ProjectPage() {
   const [asking, setAsking] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   // Live progress — when pipeline hits 'ready', re-fetch project
   const { event } = useProgress(id ?? null, project?.status !== 'READY' && project?.status !== 'ERROR');
@@ -47,45 +48,69 @@ export default function ProjectPage() {
     }
   }, [project?.status, id]);
 
-  // Auto-scroll on new messages
+  // Auto-scroll on new messages and while tokens stream.
+  // Last-message content length is the cheapest signal that catches every token.
+  const lastContentLen = messages[messages.length - 1]?.content.length ?? 0;
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
-  }, [messages.length, asking]);
+  }, [messages.length, asking, lastContentLen]);
+
+  function cancel() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setAsking(false);
+  }
 
   async function ask(q: string) {
     if (!id || asking || !q.trim()) return;
-    const userMsg: ChatMessageData = {
-      id: `u-${Date.now()}`,
-      role: 'user',
-      content: q.trim(),
-    };
-    setMessages((m) => [...m, userMsg]);
+    const userMsg: ChatMessageData = { id: `u-${Date.now()}`, role: 'user', content: q.trim() };
+    const assistantId = `a-${Date.now()}`;
+    const assistantMsg: ChatMessageData = { id: assistantId, role: 'assistant', content: '' };
+    setMessages((m) => [...m, userMsg, assistantMsg]);
     setInput('');
     setAsking(true);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     try {
-      const res = await api.ask(id, q.trim());
-      setMessages((m) => [
-        ...m,
-        {
-          id: res.queryId || `a-${Date.now()}`,
-          role: 'assistant',
-          content: res.answer,
-          sources: res.sources as QuerySource[],
-          model: res.model,
-          durationMs: res.durationMs,
+      await api.askStream(id, q.trim(), {
+        signal: controller.signal,
+        onSources: (sources) => {
+          setMessages((m) => m.map((msg) => (msg.id === assistantId ? { ...msg, sources } : msg)));
         },
-      ]);
+        onToken: (delta) => {
+          setMessages((m) =>
+            m.map((msg) => (msg.id === assistantId ? { ...msg, content: msg.content + delta } : msg))
+          );
+        },
+        onDone: (meta) => {
+          setMessages((m) =>
+            m.map((msg) =>
+              msg.id === assistantId
+                ? { ...msg, id: meta.queryId || msg.id, model: meta.model, durationMs: meta.durationMs }
+                : msg
+            )
+          );
+        },
+        onError: (message) => {
+          setMessages((m) =>
+            m.map((msg) => (msg.id === assistantId ? { ...msg, content: message, error: true } : msg))
+          );
+        },
+      });
     } catch (e) {
-      setMessages((m) => [
-        ...m,
-        {
-          id: `e-${Date.now()}`,
-          role: 'assistant',
-          content: e instanceof Error ? e.message : 'Query failed',
-          error: true,
-        },
-      ]);
+      if ((e as Error).name !== 'AbortError') {
+        setMessages((m) =>
+          m.map((msg) =>
+            msg.id === assistantId
+              ? { ...msg, content: e instanceof Error ? e.message : 'Query failed', error: true }
+              : msg
+          )
+        );
+      }
     } finally {
+      abortRef.current = null;
       setAsking(false);
     }
   }
@@ -176,10 +201,12 @@ export default function ProjectPage() {
                 )}
               </div>
             )}
-            {messages.map((m) => (
-              <ChatMessage key={m.id} msg={m} />
-            ))}
-            {asking && (
+            {messages.map((m, i) => {
+              const isLast = i === messages.length - 1;
+              const isStreaming = asking && isLast && m.role === 'assistant';
+              return <ChatMessage key={m.id} msg={m} streaming={isStreaming} />;
+            })}
+            {asking && messages[messages.length - 1]?.content === '' && (
               <div className="flex justify-start">
                 <div className="bg-bg-elevated border border-border rounded-2xl px-4 py-3 text-sm text-text-muted">
                   <span className="inline-flex gap-1">
@@ -207,13 +234,23 @@ export default function ProjectPage() {
               className="flex-1 bg-bg-elevated border border-border rounded-lg px-4 py-2.5 text-sm outline-none focus:border-accent-muted transition"
               disabled={asking}
             />
-            <button
-              type="submit"
-              disabled={asking || !input.trim()}
-              className="px-5 py-2.5 rounded-lg bg-accent text-bg font-medium text-sm hover:bg-accent/90 transition disabled:opacity-40"
-            >
-              Ask
-            </button>
+            {asking ? (
+              <button
+                type="button"
+                onClick={cancel}
+                className="px-5 py-2.5 rounded-lg border border-border text-text-muted hover:text-text hover:border-red-900/60 text-sm transition"
+              >
+                Stop
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={!input.trim()}
+                className="px-5 py-2.5 rounded-lg bg-accent text-bg font-medium text-sm hover:bg-accent/90 transition disabled:opacity-40"
+              >
+                Ask
+              </button>
+            )}
           </form>
         </>
       )}

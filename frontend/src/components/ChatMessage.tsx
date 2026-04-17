@@ -15,7 +15,7 @@ export interface ChatMessageData {
   error?: boolean;
 }
 
-export default function ChatMessage({ msg }: { msg: ChatMessageData }) {
+export default function ChatMessage({ msg, streaming = false }: { msg: ChatMessageData; streaming?: boolean }) {
   const isUser = msg.role === 'user';
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
@@ -65,13 +65,13 @@ export default function ChatMessage({ msg }: { msg: ChatMessageData }) {
                   },
                 }}
               >
-                {msg.content}
+                {msg.content + (streaming ? '▍' : '')}
               </ReactMarkdown>
             </div>
 
             {msg.sources && msg.sources.length > 0 && <SourceList sources={msg.sources} />}
 
-            {(msg.model || msg.durationMs !== undefined) && (
+            {!streaming && (msg.model || msg.durationMs !== undefined) && (
               <div className="mt-2 pt-2 border-t border-border-subtle text-[10px] text-text-dim flex gap-3">
                 {msg.model && <span>{msg.model}</span>}
                 {msg.durationMs !== undefined && <span>{(msg.durationMs / 1000).toFixed(2)}s</span>}

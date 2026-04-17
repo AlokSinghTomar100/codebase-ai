@@ -15,7 +15,8 @@
     "test:chunker": "tsx scripts/test-chunker.ts",
     "test:embeddings": "tsx scripts/test-embeddings.ts",
     "test:pipeline": "tsx scripts/test-pipeline.ts",
-    "test:qa": "tsx scripts/test-qa.ts"
+    "test:qa": "tsx scripts/test-qa.ts",
+    "test:qa:stream": "tsx scripts/test-qa-stream.ts"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
@@ -39,6 +40,8 @@
     "tree-sitter-typescript": "^0.21.2",
     "unzipper": "^0.12.3",
     "uuid": "^11.0.3",
+    "wink-bm25-text-search": "^3.1.2",
+    "wink-nlp-utils": "^2.1.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {

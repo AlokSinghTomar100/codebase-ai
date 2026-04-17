@@ -46,6 +46,71 @@ export interface QueryResult {
 
 const BASE = '/api';
 
+interface StreamHandlers {
+  onSources?: (sources: QuerySource[]) => void;
+  onToken?: (delta: string) => void;
+  onDone?: (meta: { queryId: string; model: string; durationMs: number }) => void;
+  onError?: (message: string) => void;
+  signal?: AbortSignal;
+}
+
+/**
+ * Minimal SSE parser over fetch + ReadableStream.
+ * We need this (instead of EventSource) because EventSource is GET-only,
+ * and the streaming query endpoint accepts a POST body.
+ */
+async function askStreamImpl(id: string, question: string, h: StreamHandlers): Promise<void> {
+  const res = await fetch(`${BASE}/projects/${id}/query/stream`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question }),
+    signal: h.signal,
+  });
+  if (!res.ok || !res.body) {
+    const msg = `Stream request failed (${res.status})`;
+    h.onError?.(msg);
+    throw new Error(msg);
+  }
+
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+
+    // Split complete SSE frames (separated by double newline).
+    let idx;
+    while ((idx = buf.indexOf('\n\n')) !== -1) {
+      const frame = buf.slice(0, idx);
+      buf = buf.slice(idx + 2);
+      dispatch(frame, h);
+    }
+  }
+}
+
+function dispatch(frame: string, h: StreamHandlers) {
+  if (!frame || frame.startsWith(':')) return; // heartbeat / comment
+  let event = 'message';
+  let data = '';
+  for (const line of frame.split('\n')) {
+    if (line.startsWith('event: ')) event = line.slice(7).trim();
+    else if (line.startsWith('data: ')) data += (data ? '\n' : '') + line.slice(6);
+  }
+  if (!data) return;
+  try {
+    const parsed = JSON.parse(data);
+    if (event === 'sources') h.onSources?.(parsed.sources ?? []);
+    else if (event === 'token') h.onToken?.(parsed.delta ?? '');
+    else if (event === 'done') h.onDone?.({ queryId: parsed.queryId, model: parsed.model, durationMs: parsed.durationMs });
+    else if (event === 'error') h.onError?.(parsed.message ?? 'Unknown error');
+  } catch {
+    // ignore malformed frames
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...init,
@@ -89,6 +154,18 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ question }),
     }),
+
+  askStream: (
+    id: string,
+    question: string,
+    handlers: {
+      onSources?: (sources: QuerySource[]) => void;
+      onToken?: (delta: string) => void;
+      onDone?: (meta: { queryId: string; model: string; durationMs: number }) => void;
+      onError?: (message: string) => void;
+      signal?: AbortSignal;
+    }
+  ) => askStreamImpl(id, question, handlers),
   getSuggestions: (id: string) =>
     request<{ suggestions: string[] }>(`/projects/${id}/suggestions`),
   getQueries: (id: string) =>
