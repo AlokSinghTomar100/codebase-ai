@@ -74,11 +74,29 @@ export default function ProgressTracker({
               style={{ width: `${Math.min(100, (event.done / event.total) * 100)}%` }}
             />
           </div>
-          <div className="text-xs text-text-muted mt-1.5 text-right">
-            {event.done} / {event.total}
+          <div className="flex items-center justify-between text-xs text-text-muted mt-1.5">
+            <span>
+              {event.done.toLocaleString()} / {event.total.toLocaleString()}
+              {event.percent !== undefined && <span className="ml-2">({event.percent}%)</span>}
+            </span>
+            <span className="flex gap-3">
+              {event.meta?.rate !== undefined && (
+                <span>{(event.meta.rate as number).toFixed(1)}/s</span>
+              )}
+              {event.meta?.etaSec !== undefined && (
+                <span className="text-accent">~{formatEta(event.meta.etaSec as number)} left</span>
+              )}
+            </span>
           </div>
         </div>
       )}
     </div>
   );
+}
+
+function formatEta(sec: number): string {
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return s === 0 ? `${m}m` : `${m}m ${s}s`;
 }

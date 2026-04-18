@@ -7,6 +7,7 @@ export interface ProgressEvent {
   percent?: number;
   done?: number;
   total?: number;
+  meta?: { rate?: number; etaSec?: number; elapsedSec?: number; [k: string]: unknown };
   timestamp: number;
 }
 

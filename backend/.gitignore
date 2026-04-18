@@ -7,4 +7,4 @@ dist/
 /tmp
 coverage/
 .turbo/
-.env.example
+.env.examplen
