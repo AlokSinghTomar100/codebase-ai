@@ -18,7 +18,8 @@ export function useProgress(projectId: string | null, enabled: boolean = true) {
 
   useEffect(() => {
     if (!projectId || !enabled) return;
-    const es = new EventSource(`/api/projects/${projectId}/progress`);
+    const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+    const es = new EventSource(`${API_BASE}/api/projects/${projectId}/progress`);
     es.onopen = () => setConnected(true);
     es.onerror = () => setConnected(false);
     es.addEventListener('progress', (e) => {
